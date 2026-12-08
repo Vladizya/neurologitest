@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Trail Making Test B (TMT-B) - KSM Neurologi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            overscroll-behavior: none; /* Mencegah pull-to-refresh saat pasien menggambar di tablet */
+        }
+        canvas {
+            touch-action: none; /* Penting untuk layar sentuh / stylus agar layar tidak ikut ter-scroll */
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-report, #printable-report * {
+                visibility: visible;
+            }
+            #printable-report {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        @keyframes pulseRed {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        .error-shake {
+            animation: pulseRed 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation / Medical Header -->
+    <header class="bg-slate-900 text-white shadow-md no-print">
+        <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 p-2 rounded-xl shadow-inner">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight">TRAIL MAKING TEST B (TMT-B)</h1>
+                    <p class="text-xs text-slate-300">Instrumen Evaluasi Fungsi Eksekutif & Kognitif • Standar KSM Neurologi</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="toggleGuideModal(true)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2">
+                    <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>Panduan TA & Tools</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Left Sidebar: Identitas Pasien & Kontrol Klinis (4 Kolom di Desktop) -->
+        <aside class="lg:col-span-4 flex flex-col gap-4 no-print">
+            
+            <!-- Card 1: Identitas Pasien -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                    <h2 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                        Identitas Responden / Pasien
+                    </h2>
+                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">Data TA</span>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap / Inisial Pasien</label>
+                        <input type="text" id="patientName" placeholder="Contoh: Tn. Budi Santoso" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">No. RM / ID Responden</label>
+                            <input type="text" id="patientRM" placeholder="Contoh: RM-10293" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Usia (Tahun)</label>
+                            <input type="number" id="patientAge" placeholder="Contoh: 58" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Diagnosis / Keterangan</label>
+                            <input type="text" id="patientDiag" placeholder="Contoh: Pasca Stroke" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Pemeriksa / Peneliti</label>
+                            <input type="text" id="examinerName" placeholder="Nama Mahasiswa TA" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Tes</label>
+                            <input type="date" id="testDate" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Pendidikan Terakhir</label>
+                            <select id="patientEdu" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="SD">SD / Sederajat</option>
+                                <option value="SMP">SMP / Sederajat</option>
+                                <option value="SMA" selected>SMA / Sederajat</option>
+                                <option value="PT">Perguruan Tinggi</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Mode Interaksi & Kontrol Tes -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                <h2 class="font-bold text-slate-800 text-base mb-3 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                    Pengaturan & Kontrol Tes
+                </h2>
+
+                <!-- Informasi Mekanisme Continuous Arrow Tracing -->
+                <div class="mb-4 bg-blue-50/90 border border-blue-200 rounded-xl p-3">
+                    <div class="flex items-center gap-2 text-xs font-bold text-blue-900 mb-1">
+                        <span>↗️ Straight Arrow Dragging (Tanpa Coretan Bebas)</span>
+                    </div>
+                    <p class="text-[11px] text-blue-950 leading-relaxed">
+                        Pasien <b>menarik panah lurus</b> dari lingkaran <b>1 (Begin)</b> menuju target berikutnya. Jika menyentuh lingkaran yang salah, <b>panah salah tetap tercatat berwarna merah</b> sebagai jejak klinis dan pasien harus menyambung kembali dari <b>titik valid terakhir</b> (stopwatch tetap berjalan).
+                    </p>
+                </div>
+
+                <!-- Opsi Bantuan Visual Pemeriksa -->
+                <div class="flex items-center justify-between py-2 border-t border-slate-100">
+                    <div>
+                        <span class="text-xs font-semibold text-slate-700 block">Suara Peringatan Kesalahan (Beep)</span>
+                        <span class="text-[11px] text-slate-500">Bunyi halus jika pasien menyentuh titik salah</span>
+                    </div>
+                    <input type="checkbox" id="soundToggle" checked class="w-5 h-5 accent-blue-600 rounded cursor-pointer">
+                </div>
+
+                <div class="flex items-center justify-between py-2 border-t border-slate-100 mb-3">
+                    <div>
+                        <span class="text-xs font-semibold text-slate-700 block">Mode Latihan (Practice)</span>
+                        <span class="text-[11px] text-slate-500">Uji coba singkat (1-A-2-B-3-C-4-D) sebelum tes asli</span>
+                    </div>
+                    <input type="checkbox" id="practiceToggle" onchange="togglePracticeMode()" class="w-5 h-5 accent-amber-500 rounded cursor-pointer">
+                </div>
+
+                <!-- Tombol Aksi Utama -->
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button id="btnStart" onclick="startTest()" class="col-span-1 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
+                        <span>▶ Mulai / Siap</span>
+                    </button>
+                    <button id="btnReset" onclick="resetTest()" class="col-span-1 bg-slate-200 hover:bg-slate-300 active:scale-[0.99] text-slate-800 font-bold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 text-sm">
+                        <span>↺ Reset Tes</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 3: Aturan Klinis Singkat (Sesuai Formulir RSUD Dr. Soetomo) -->
+            <div class="bg-amber-50/80 rounded-2xl border border-amber-200 p-4 text-xs text-amber-950 space-y-1.5">
+                <h3 class="font-bold text-amber-900 flex items-center gap-1.5 text-sm">
+                    📋 Aturan Pelaksanaan Klinis:
+                </h3>
+                <ol class="list-decimal pl-4 space-y-1 leading-relaxed">
+                    <li>Pasien diminta menghubungkan secara berurutan dan bergantian antara angka dan huruf (<b>1 → A → 2 → B → ... → 13</b>).</li>
+                    <li>Bila terjadi kesalahan, sistem akan menandai titik salah dan pasien <b>harus kembali ke titik benar terakhir</b>, sementara <b>stopwatch terus berjalan</b>.</li>
+                    <li>Nilai Normal: <b>&lt; 180 detik</b>.</li>
+                </ol>
+            </div>
+        </aside>
+
+        <!-- Right Area: Live Metrics & Interactive Canvas (8 Kolom di Desktop) -->
+        <section class="lg:col-span-8 flex flex-col gap-4">
+
+            <!-- Status Bar & Real-Time Stopwatch -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-4 no-print">
+                <!-- Stopwatch -->
+                <div class="flex items-center gap-3">
+                    <div id="timerBox" class="bg-slate-900 text-white px-4 py-2.5 rounded-xl flex items-center gap-3 shadow-inner">
+                        <div class="w-2.5 h-2.5 rounded-full bg-slate-500" id="timerIndicator"></div>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Waktu Tempuh</div>
+                            <div class="text-2xl sm:text-3xl font-mono font-extrabold tracking-tight" id="timerDisplay">00.0 <span class="text-sm font-normal text-slate-300">dtk</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Error Counter -->
+                    <div id="errorBox" class="bg-rose-50 border border-rose-200 px-4 py-2.5 rounded-xl">
+                        <div class="text-[10px] uppercase tracking-wider text-rose-600 font-bold">Kesalahan</div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-rose-700" id="errorDisplay">0</div>
+                    </div>
+                </div>
+
+                <!-- Status Instruksi Dinamis -->
+                <div class="flex-1 min-w-[220px] bg-blue-50/70 border border-blue-200 rounded-xl px-4 py-2.5">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 flex items-center justify-between">
+                        <span>Status Instruksi</span>
+                        <span id="progressText" class="bg-blue-600 text-white px-2 py-0.5 rounded-full text-[10px]">0 / 25 Titik</span>
+                    </div>
+                    <p id="instructionBanner" class="text-sm font-semibold text-slate-800 mt-0.5">
+                        Tekan & tarik garis berpanah dari lingkaran <b>"1" (Begin)</b>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Interactive Canvas Wrapper (Printable Area) -->
+            <div id="printable-report" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 flex flex-col items-center">
+                
+                <!-- Header Resmi Lembar Tes KSM Neurologi RSUD Dr. Soetomo (Muncul di Layar & Hasil Cetak PDF) -->
+                <div class="w-full border-b-2 border-slate-800 pb-3 mb-4 text-center">
+                    <div class="text-[11px] sm:text-xs font-bold tracking-wider text-slate-700 uppercase">
+                        PEMERINTAH PROVINSI JAWA TIMUR
+                    </div>
+                    <div class="text-xs sm:text-sm font-extrabold tracking-wide text-slate-900 uppercase">
+                        RUMAH SAKIT UMUM DAERAH Dr. SOETOMO
+                    </div>
+                    <div class="text-sm sm:text-base font-black tracking-wide text-slate-900 uppercase">
+                        “KSM. NEUROLOGI”
+                    </div>
+                    <div class="text-[10px] sm:text-[11px] text-slate-600 mt-0.5">
+                        Jl. Mayjend. Prof. Dr. Moestopo 6-8 Telp. 5501670, 5501672, Fax. 5501750 • S U R A B A Y A – 60286
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 text-xs text-slate-700 mt-2.5 pt-2 border-t border-slate-300 gap-1.5 text-left">
+                        <div><b>Nama / Inisial:</b> <span id="printName">-</span> | <b>No. RM:</b> <span id="printRM">-</span></div>
+                        <div class="sm:text-right"><b>Usia:</b> <span id="printAge">-</span> thn | <b>Tanggal:</b> <span id="printDate">-</span></div>
+                        <div><b>Diagnosis / Ket:</b> <span id="printDiag">-</span></div>
+                        <div class="sm:text-right"><b>Pemeriksa:</b> <span id="printExaminer">-</span></div>
+                    </div>
+                </div>
+
+                <!-- Title Subheader -->
+                <div class="w-full flex items-center justify-between mb-2 px-1">
+                    <span class="text-sm font-extrabold tracking-wider text-slate-800">TRAIL MAKING <span class="inline-block border-2 border-slate-800 rounded-full px-2.5 py-0.5 ml-1">TEST B</span></span>
+                    <span id="modeBadge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Tes Standar (25 Titik)</span>
+                </div>
+
+                <!-- Kotak Canvas Utama (Rasio 4:3 sesuai kertas formulir) -->
+                <div id="canvasContainer" class="relative w-full max-w-[780px] aspect-[4/3] border-[3px] border-slate-800 bg-white rounded-sm overflow-hidden shadow-inner">
+                    <canvas id="tmtCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+                    
+                    <!-- Toast Notifikasi Kesalahan Mengambang di atas Canvas -->
+                    <div id="canvasAlert" class="pointer-events-none opacity-0 transition-opacity duration-200 absolute top-3 left-1/2 -translate-x-1/2 bg-rose-600 text-white px-4 py-2 rounded-full shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap z-10">
+                        <span>⚠️ Salah urutan! Kembali ke titik <b id="lastValidLabel">1</b></span>
+                    </div>
+                </div>
+
+                <!-- Aturan Klinis Tertulis di Bawah Lembar Tes (Sesuai Formulir KSM Neurologi) -->
+                <div class="w-full max-w-[780px] mt-3 px-1 text-xs text-slate-800 leading-relaxed">
+                    <ol class="list-decimal pl-5 space-y-1">
+                        <li>Pasien diminta menghubungkan secara berurutan dan bergantian antara angka dan huruf pada lembar tes.</li>
+                        <li>Bila pada waktu responden melakukan test terjadi kesalahan tunjukan kesalahannya dan responden harus mengulangi dari tempat yang salah, sementara waktu dihitung terus (<i>stopwatch tidak dihentikan sampai test berakhir</i>).</li>
+                        <li>Nilai normal &lt;180 detik</li>
+                    </ol>
+                </div>
+
+                <!-- Hasil Evaluasi Akhir (Otomatis muncul setelah mencapai titik 13) -->
+                <div id="resultPanel" class="hidden w-full max-w-[780px] mt-5 bg-slate-50 border-2 border-slate-300 rounded-2xl p-4 sm:p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 mb-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Hasil Evaluasi Klinis TMT-B</span>
+                            <h3 class="text-xl font-extrabold text-slate-900 mt-0.5" id="evalStatusTitle">Selesai</h3>
+                        </div>
+                        <div id="evalBadge" class="px-4 py-2 rounded-xl font-extrabold text-sm">
+                            Normal (&lt; 180 detik)
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <div class="text-xs text-slate-500">Total Waktu</div>
+                            <div class="text-lg font-extrabold text-slate-900" id="resTotalTime">0.0 detik</div>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <div class="text-xs text-slate-500">Jumlah Kesalahan</div>
+                            <div class="text-lg font-extrabold text-rose-600" id="resTotalErrors">0 kali</div>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <div class="text-xs text-slate-500">Rata-rata / Langkah</div>
+                            <div class="text-lg font-extrabold text-blue-700" id="resAvgStep">0.0 dtk</div>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <div class="text-xs text-slate-500">Batas Rujukan</div>
+                            <div class="text-lg font-extrabold text-slate-700">&lt; 180 dtk</div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Export CSV & Print PDF untuk Data Tugas Akhir -->
+                    <div class="flex flex-wrap items-center justify-end gap-3 no-print">
+                        <button onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm shadow-sm transition flex items-center gap-2">
+                            <span>📊 Export Data CSV (Excel/SPSS)</span>
+                        </button>
+                        <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm shadow-sm transition flex items-center gap-2">
+                            <span>🖨️ Cetak Laporan / PDF</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Log Riwayat Langkah (Untuk Analisis TA) -->
+                <div id="logContainer" class="hidden w-full max-w-[780px] mt-4">
+                    <details class="bg-white border border-slate-200 rounded-xl p-3 text-xs">
+                        <summary class="font-bold text-slate-700 cursor-pointer select-none">
+                            Lihat Log Riwayat Langkah & Waktu Transisi (Data Penelitian TA)
+                        </summary>
+                        <div class="overflow-x-auto mt-3 max-h-48 overflow-y-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                                        <th class="p-2">No</th>
+                                        <th class="p-2">Transisi</th>
+                                        <th class="p-2">Status & Keterangan</th>
+                                        <th class="p-2">Waktu Kumulatif</th>
+                                        <th class="p-2">Durasi Langkah</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logTableBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </details>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Panduan Tools & Langkah Pengerjaan TA -->
+    <div id="guideModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+                <h3 class="text-lg font-extrabold text-slate-900">Panduan Aplikasi & Langkah Pengerjaan Tugas Akhir (TA)</h3>
+                <button onclick="toggleGuideModal(false)" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+            </div>
+            
+            <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                    <h4 class="font-bold text-blue-900 mb-1">1. Aplikasi / Software yang Perlu Anda Siapkan:</h4>
+                    <ul class="list-disc pl-5 space-y-1 text-blue-950">
+                        <li><b>Visual Studio Code (VS Code)</b>: Aplikasi gratis untuk mengedit kode HTML/JS ini jika ingin menambah logo instansi atau menyimpan ke database.</li>
+                        <li><b>Browser Modern (Google Chrome / Safari iPad)</b>: Aplikasi ini sudah berdiri sendiri (standalone HTML5), sehingga bisa langsung dibuka di browser laptop maupun tablet/iPad saat pengambilan data pasien di poli neurologi.</li>
+                        <li><b>GitHub + Vercel / Netlify (Gratis)</b>: Untuk meng-online-kan website Anda agar punya link (misal: <code>tmt-neurologi.vercel.app</code>) yang bisa diakses dari tablet tanpa kabel.</li>
+                        <li><b>Microsoft Excel / SPSS</b>: Untuk mengolah file <code>.csv</code> hasil export otomatis dari aplikasi ini menjadi grafik & uji statistik skripsi/TA.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-1">2. Cara Menggunakan Aplikasi Ini ke Pasien:</h4>
+                    <ol class="list-decimal pl-5 space-y-1.5">
+                        <li>Isi <b>Identitas Pasien</b> (Nama/Inisial, No. RM, Usia, Tanggal).</li>
+                        <li>Gunakan perangkat layar sentuh (Tablet/iPad dengan stylus atau jari) agar menyerupai tes kertas asli, atau gunakan mouse laptop.</li>
+                        <li>Centang <b>Mode Latihan</b> terlebih dahulu untuk mengedukasi pasien cara menghubungkan angka dan huruf secara bergantian.</li>
+                        <li>Matikan Mode Latihan untuk memulai tes sesungguhnya. Stopwatch akan berjalan otomatis saat pasien menyentuh lingkaran <b>1 (Begin)</b> dan berhenti otomatis di <b>13 (End)</b>.</li>
+                        <li>Klik <b>Export Data CSV</b> atau <b>Cetak PDF</b> untuk menyimpan rekam jejak pasien.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end">
+                <button onclick="toggleGuideModal(false)" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm">Mengerti & Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * KONFIGURASI KOORDINAT TITIK TMT-B
+         * Posisi (x, y) dalam skala persentase (0.0 - 1.0) disesuaikan secara presisi
+         * dengan tata letak formulir kertas KSM Neurologi RSUD Dr. Soetomo.
+         */
+        const STANDARD_NODES = [
+            { id: 0,  label: '1',  x: 0.505, y: 0.455, tag: 'Begin' },
+            { id: 1,  label: 'A',  x: 0.650, y: 0.720 },
+            { id: 2,  label: '2',  x: 0.320, y: 0.770 },
+            { id: 3,  label: 'B',  x: 0.425, y: 0.215 },
+            { id: 4,  label: '3',  x: 0.435, y: 0.345 },
+            { id: 5,  label: 'C',  x: 0.610, y: 0.550 },
+            { id: 6,  label: '4',  x: 0.540, y: 0.180 },
+            { id: 7,  label: 'D',  x: 0.745, y: 0.165 },
+            { id: 8,  label: '5',  x: 0.730, y: 0.490 },
+            { id: 9,  label: 'E',  x: 0.750, y: 0.855 },
+            { id: 10, label: '6',  x: 0.450, y: 0.805 },
+            { id: 11, label: 'F',  x: 0.210, y: 0.905 },
+            { id: 12, label: '7',  x: 0.330, y: 0.450 },
+            { id: 13, label: 'G',  x: 0.225, y: 0.650 },
+            { id: 14, label: '8',  x: 0.215, y: 0.165 },
+            { id: 15, label: 'H',  x: 0.225, y: 0.525 },
+            { id: 16, label: '9',  x: 0.325, y: 0.155 },
+            { id: 17, label: 'I',  x: 0.640, y: 0.145 },
+            { id: 18, label: '10', x: 0.795, y: 0.105 },
+            { id: 19, label: 'J',  x: 0.775, y: 0.735 },
+            { id: 20, label: '11', x: 0.825, y: 0.925 },
+            { id: 21, label: 'K',  x: 0.120, y: 0.940 },
+            { id: 22, label: '12', x: 0.140, y: 0.595 },
+            { id: 23, label: 'L',  x: 0.185, y: 0.815 },
+            { id: 24, label: '13', x: 0.165, y: 0.095, tag: 'End' }
+        ];
+
+        // Kofigurasi Titik Mode Latihan (Practice Mode: 1 - A - 2 - B - 3 - C - 4 - D)
+        const PRACTICE_NODES = [
+            { id: 0, label: '1', x: 0.45, y: 0.45, tag: 'Begin' },
+            { id: 1, label: 'A', x: 0.65, y: 0.30 },
+            { id: 2, label: '2', x: 0.72, y: 0.65 },
+            { id: 3, label: 'B', x: 0.40, y: 0.75 },
+            { id: 4, label: '3', x: 0.25, y: 0.55 },
+            { id: 5, label: 'C', x: 0.28, y: 0.25 },
+            { id: 6, label: '4', x: 0.52, y: 0.18 },
+            { id: 7, label: 'D', x: 0.80, y: 0.20, tag: 'End' }
+        ];
+
+        // State Aplikasi Utama
+        let isPracticeMode = false;
+        let nodes = [...STANDARD_NODES];
+        let testStatus = 'idle'; // 'idle' | 'running' | 'completed'
+        let currentTargetIndex = 0;
+        let errorCount = 0;
+        let startTime = null;
+        let lastStepTime = null;
+        let timerInterval = null;
+        let elapsedSeconds = 0;
+
+        // Data Garis & Log
+        let completedArrows = [];   // Menyimpan panah lurus yang valid (hitam)
+        let errorArrows = [];       // Menyimpan jejak panah kesalahan (merah, tidak dihapus)
+        let activeDragStart = null; // Titik pusat lingkaran asal saat drag
+        let activeDragEnd = null;   // Posisi ujung kursor/stylus saat drag
+        let isDrawing = false;
+        let errorFlashNode = null;  // Node yang sedang berkedip merah karena salah
+        let lastErrorNodeId = null; // Mencegah penghitungan error ganda pada sentuhan yang sama
+        let stepLogs = [];
+        let pulseAnimFrame = null;  // Animasi cincin berdenyut saat stylus terangkat
+
+        // Referensi DOM & Canvas
+        const canvas = document.getElementById('tmtCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('canvasContainer');
+
+        // Inisialisasi Tanggal Hari Ini
+        document.getElementById('testDate').valueAsDate = new Date();
+        syncPrintHeader();
+
+        // Sinkronisasi input identitas pasien ke header cetak
+        ['patientName', 'patientRM', 'patientAge', 'patientDiag', 'examinerName', 'testDate'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', syncPrintHeader);
+        });
+
+        function syncPrintHeader() {
+            const getVal = (id) => (document.getElementById(id) ? document.getElementById(id).value : '') || '-';
+            document.getElementById('printName').textContent = getVal('patientName');
+            document.getElementById('printRM').textContent = getVal('patientRM');
+            document.getElementById('printAge').textContent = getVal('patientAge');
+            document.getElementById('printDiag').textContent = getVal('patientDiag');
+            document.getElementById('printExaminer').textContent = getVal('examinerName');
+            document.getElementById('printDate').textContent = getVal('testDate');
+        }
+
+        // Pengaturan Ukuran Canvas Responsif (High-DPI / Retina Ready & Zero-Dimension Safe)
+        function resizeCanvas() {
+            const rect = container.getBoundingClientRect();
+            const width = rect.width || container.clientWidth || 720;
+            const height = rect.height || container.clientHeight || 540;
+            if (width <= 0 || height <= 0) return;
+
+            const dpr = Math.max(1, window.devicePixelRatio || 1);
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            renderCanvas();
+        }
+
+        // ResizeObserver memastikan canvas selalu ter-render ulang saat ukuran kontainer berubah
+        if (typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(() => resizeCanvas());
+            ro.observe(container);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        document.addEventListener('DOMContentLoaded', () => {
+            resizeCanvas();
+            updateUIStatus();
+            requestAnimationFrame(resizeCanvas);
+        });
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            updateUIStatus();
+        });
+        // Render segera saat script dieksekusi
+        resizeCanvas();
+
+        // Audio Synthesizer Sederhana untuk Feedback Kesalahan (Tanpa File Eksternal)
+        function playFeedbackBeep(type) {
+            if (!document.getElementById('soundToggle').checked) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const audioCtx = new AudioCtx();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(190, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.25);
+                } else if (type === 'complete') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.12);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.4);
+                }
+            } catch (e) {
+                // Abaikan jika browser memblokir autoplay audio
+            }
+        }
+
+        // Toggle Mode Latihan vs Tes Standar
+        function togglePracticeMode() {
+            isPracticeMode = document.getElementById('practiceToggle').checked;
+            nodes = isPracticeMode ? [...PRACTICE_NODES] : [...STANDARD_NODES];
+            document.getElementById('modeBadge').textContent = isPracticeMode
+                ? 'Mode Latihan (8 Titik)'
+                : 'Tes Standar (25 Titik)';
+            document.getElementById('modeBadge').className = isPracticeMode
+                ? 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800'
+                : 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700';
+            resetTest();
+        }
+
+        // Tombol Mulai / Siap
+        function startTest() {
+            if (testStatus === 'completed') {
+                resetTest();
+            }
+            updateUIStatus();
+            renderCanvas();
+        }
+
+        // Reset Tes ke Kondisi Awal
+        function resetTest() {
+            clearInterval(timerInterval);
+            if (pulseAnimFrame) {
+                cancelAnimationFrame(pulseAnimFrame);
+                pulseAnimFrame = null;
+            }
+            testStatus = 'idle';
+            currentTargetIndex = 0;
+            errorCount = 0;
+            startTime = null;
+            lastStepTime = null;
+            elapsedSeconds = 0;
+            completedArrows = [];
+            errorArrows = [];
+            activeDragStart = null;
+            activeDragEnd = null;
+            isDrawing = false;
+            errorFlashNode = null;
+            lastErrorNodeId = null;
+            stepLogs = [];
+
+            document.getElementById('timerDisplay').innerHTML = `00.0 <span class="text-sm font-normal text-slate-300">dtk</span>`;
+            document.getElementById('errorDisplay').textContent = '0';
+            document.getElementById('timerIndicator').className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
+            document.getElementById('resultPanel').classList.add('hidden');
+            document.getElementById('logContainer').classList.add('hidden');
+            document.getElementById('logTableBody').innerHTML = '';
+            hideCanvasAlert();
+            updateUIStatus();
+            renderCanvas();
+        }
+
+        // Memulai Stopwatch
+        function beginTimer() {
+            startTime = performance.now();
+            lastStepTime = startTime;
+            document.getElementById('timerIndicator').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+            timerInterval = setInterval(() => {
+                elapsedSeconds = (performance.now() - startTime) / 1000;
+                document.getElementById('timerDisplay').innerHTML = `${elapsedSeconds.toFixed(1)} <span class="text-sm font-normal text-slate-300">dtk</span>`;
+            }, 100);
+        }
+
+        // Memperbarui Teks Status & Progress
+        function updateUIStatus() {
+            const total = nodes.length;
+            document.getElementById('progressText').textContent = `${currentTargetIndex} / ${total} Titik`;
+
+            if (testStatus === 'idle') {
+                document.getElementById('instructionBanner').innerHTML =
+                    `Tekan & tarik garis berpanah dari lingkaran <b>"1" (Begin)</b>.`;
+            } else if (testStatus === 'running') {
+                const lastValid = nodes[currentTargetIndex - 1];
+                const nextTarget = nodes[currentTargetIndex];
+                if (!isDrawing) {
+                    document.getElementById('instructionBanner').innerHTML =
+                        `<span class="text-blue-700 font-bold">Sentuh & tarik dari titik "${lastValid.label}"</span> menuju target berikutnya (<b>"${nextTarget.label}"</b>).`;
+                } else {
+                    document.getElementById('instructionBanner').innerHTML =
+                        `Menarik dari <b>"${lastValid.label}"</b> → lanjutkan ke target <b>"${nextTarget.label}"</b>...`;
+                }
+            } else if (testStatus === 'completed') {
+                document.getElementById('instructionBanner').innerHTML =
+                    `<span class="text-emerald-700 font-bold">Tes selesai!</span> Hasil evaluasi otomatis ditampilkan di bawah.`;
+            }
+        }
+
+        // Notifikasi Kesalahan Mengambang pada Canvas
+        let alertTimeout = null;
+        function showCanvasAlert(lastValidLabel) {
+            const el = document.getElementById('canvasAlert');
+            document.getElementById('lastValidLabel').textContent = lastValidLabel;
+            el.classList.remove('opacity-0');
+            el.classList.add('opacity-100');
+
+            clearTimeout(alertTimeout);
+            alertTimeout = setTimeout(() => {
+                hideCanvasAlert();
+            }, 2500);
+        }
+
+        function hideCanvasAlert() {
+            const el = document.getElementById('canvasAlert');
+            el.classList.remove('opacity-100');
+            el.classList.add('opacity-0');
+        }
+
+        // Mendapatkan Koordinat Pixel dari Node dengan fallback dimensi yang aman
+        function getNodePixelCoords(node) {
+            const rect = container.getBoundingClientRect();
+            const width = rect.width || container.clientWidth || 720;
+            const height = rect.height || container.clientHeight || 540;
+            const radius = Math.max(19, Math.min(width, height) * 0.036);
+            return {
+                x: node.x * width,
+                y: node.y * height,
+                r: radius
+            };
+        }
+
+        // Mendapatkan Posisi Pointer (PointerEvent / Mouse / Touch) Relatif terhadap Canvas
+        function getPointerPos(evt) {
+            const rect = canvas.getBoundingClientRect();
+            let clientX, clientY;
+            if (evt.touches && evt.touches.length > 0) {
+                clientX = evt.touches[0].clientX;
+                clientY = evt.touches[0].clientY;
+            } else {
+                clientX = evt.clientX;
+                clientY = evt.clientY;
+            }
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        // Deteksi Sentuhan terhadap Lingkaran Target
+        function hitTestNode(pos, toleranceMultiplier = 1.15) {
+            for (let i = 0; i < nodes.length; i++) {
+                const { x, y, r } = getNodePixelCoords(nodes[i]);
+                const dist = Math.hypot(pos.x - x, pos.y - y);
+                if (dist <= r * toleranceMultiplier) {
+                    return nodes[i];
+                }
+            }
+            return null;
+        }
+
+        // Logika Utama saat Pasien Menyentuh atau Melewati Lingkaran
+        function handleNodeInteraction(hitNode) {
+            if (testStatus === 'completed') return;
+
+            const expectedNode = nodes[currentTargetIndex];
+
+            // 1. Jika tes belum dimulai, harus dimulai dari titik 1 (Begin)
+            if (testStatus === 'idle') {
+                if (hitNode.id === 0) {
+                    testStatus = 'running';
+                    beginTimer();
+                    const startCoords = getNodePixelCoords(hitNode);
+                    activeDragStart = { x: startCoords.x, y: startCoords.y };
+                    activeDragEnd = { x: startCoords.x, y: startCoords.y };
+                    currentTargetIndex = 1;
+                    lastErrorNodeId = null;
+
+                    stepLogs.push({
+                        step: 1,
+                        transition: 'Mulai → 1',
+                        status: 'Benar (Begin)',
+                        cumulative: 0,
+                        duration: 0
+                    });
+                    updateUIStatus();
+                    renderCanvas();
+                } else {
+                    playFeedbackBeep('error');
+                    errorFlashNode = hitNode.id;
+                    document.getElementById('instructionBanner').innerHTML =
+                        `<span class="text-rose-600 font-bold">Mulai dari lingkaran "1" (Begin) terlebih dahulu!</span>`;
+                    setTimeout(() => { errorFlashNode = null; renderCanvas(); }, 450);
+                }
+                return;
+            }
+
+            // 2. Jika tes sedang berjalan
+            const lastValidNode = nodes[currentTargetIndex - 1];
+
+            // Abaikan jika masih berada di lingkaran valid terakhir
+            if (hitNode.id === lastValidNode.id) {
+                lastErrorNodeId = null;
+                return;
+            }
+
+            // 3. Jika menyentuh target yang BENAR berikutnya
+            if (hitNode.id === expectedNode.id) {
+                const now = performance.now();
+                const cumSec = (now - startTime) / 1000;
+                const stepDur = (now - lastStepTime) / 1000;
+                lastStepTime = now;
+
+                // Simpan panah lurus valid dari titik sebelumnya ke pusat target
+                const fromCoords = getNodePixelCoords(lastValidNode);
+                const targetCoords = getNodePixelCoords(hitNode);
+                completedArrows.push({
+                    from: { x: fromCoords.x, y: fromCoords.y },
+                    to: { x: targetCoords.x, y: targetCoords.y }
+                });
+
+                // Lanjutkan ujung pangkal panah ke target yang baru dicapai tanpa memutus tarikan
+                activeDragStart = { x: targetCoords.x, y: targetCoords.y };
+                activeDragEnd = { x: targetCoords.x, y: targetCoords.y };
+                lastErrorNodeId = null;
+                hideCanvasAlert();
+
+                stepLogs.push({
+                    step: currentTargetIndex + 1,
+                    transition: `${lastValidNode.label} → ${hitNode.label}`,
+                    status: 'Benar',
+                    cumulative: cumSec,
+                    duration: stepDur
+                });
+
+                currentTargetIndex++;
+
+                // Cek apakah sudah mencapai titik terakhir (13 / End)
+                if (currentTargetIndex >= nodes.length) {
+                    finishTest();
+                } else {
+                    updateUIStatus();
+                }
+                renderCanvas();
+                return;
+            }
+
+            // 4. Jika menyentuh lingkaran yang SALAH urutan
+            if (lastErrorNodeId !== hitNode.id) {
+                lastErrorNodeId = hitNode.id;
+                errorCount++;
+                document.getElementById('errorDisplay').textContent = errorCount;
+
+                const errorBox = document.getElementById('errorBox');
+                errorBox.classList.remove('error-shake');
+                void errorBox.offsetWidth;
+                errorBox.classList.add('error-shake');
+
+                playFeedbackBeep('error');
+                errorFlashNode = hitNode.id;
+                setTimeout(() => { errorFlashNode = null; renderCanvas(); }, 550);
+
+                // Simpan panah kesalahan berwarna MERAH secara permanen di canvas (tidak dihapus)
+                const fromCoords = getNodePixelCoords(lastValidNode);
+                const wrongCoords = getNodePixelCoords(hitNode);
+                errorArrows.push({
+                    from: { x: fromCoords.x, y: fromCoords.y },
+                    to: { x: wrongCoords.x, y: wrongCoords.y },
+                    wrongNodeId: hitNode.id
+                });
+
+                // Hentikan tarikan aktif; pasien wajib menarik ulang dari titik valid terakhir
+                isDrawing = false;
+                activeDragStart = null;
+                activeDragEnd = null;
+                showCanvasAlert(lastValidNode.label);
+                updateUIStatus();
+                startPulseLoop();
+
+                const cumSec = (performance.now() - startTime) / 1000;
+                stepLogs.push({
+                    step: '-',
+                    transition: `${lastValidNode.label} → ${hitNode.label} (Salah)`,
+                    status: `Kesalahan #${errorCount} (Kembali ke ${lastValidNode.label})`,
+                    cumulative: cumSec,
+                    duration: 0
+                });
+            }
+        }
+
+        // Menyelesaikan Tes & Menampilkan Hasil Evaluasi
+        function finishTest() {
+            clearInterval(timerInterval);
+            if (pulseAnimFrame) {
+                cancelAnimationFrame(pulseAnimFrame);
+                pulseAnimFrame = null;
+            }
+            testStatus = 'completed';
+            isDrawing = false;
+            activeDragStart = null;
+            activeDragEnd = null;
+            elapsedSeconds = (performance.now() - startTime) / 1000;
+
+            document.getElementById('timerDisplay').innerHTML = `${elapsedSeconds.toFixed(1)} <span class="text-sm font-normal text-slate-300">dtk</span>`;
+            document.getElementById('timerIndicator').className = 'w-2.5 h-2.5 rounded-full bg-blue-400';
+            playFeedbackBeep('complete');
+            updateUIStatus();
+            renderCanvas();
+
+            // Tampilkan Panel Hasil Evaluasi
+            const isNormal = elapsedSeconds < 180;
+            const totalTransitions = nodes.length - 1;
+            const avgStep = totalTransitions > 0 ? (elapsedSeconds / totalTransitions) : 0;
+
+            document.getElementById('resTotalTime').textContent = `${elapsedSeconds.toFixed(2)} detik`;
+            document.getElementById('resTotalErrors').textContent = `${errorCount} kali`;
+            document.getElementById('resAvgStep').textContent = `${avgStep.toFixed(2)} dtk`;
+
+            const evalBadge = document.getElementById('evalBadge');
+            const evalTitle = document.getElementById('evalStatusTitle');
+
+            if (isPracticeMode) {
+                evalTitle.textContent = 'Sesi Latihan Selesai';
+                evalBadge.textContent = 'Mode Latihan';
+                evalBadge.className = 'px-4 py-2 rounded-xl font-extrabold text-sm bg-amber-100 text-amber-800 border border-amber-300';
+            } else if (isNormal) {
+                evalTitle.textContent = 'Hasil Dalam Batas Normal';
+                evalBadge.textContent = 'Normal (< 180 detik)';
+                evalBadge.className = 'px-4 py-2 rounded-xl font-extrabold text-sm bg-emerald-100 text-emerald-800 border border-emerald-300';
+            } else {
+                evalTitle.textContent = 'Melebihi Batas Waktu Rujukan';
+                evalBadge.textContent = 'Abnormal / Melambat (≥ 180 detik)';
+                evalBadge.className = 'px-4 py-2 rounded-xl font-extrabold text-sm bg-rose-100 text-rose-800 border border-rose-300';
+            }
+
+            document.getElementById('resultPanel').classList.remove('hidden');
+
+            // Isi Tabel Log Riwayat Langkah
+            const tbody = document.getElementById('logTableBody');
+            tbody.innerHTML = stepLogs.map(log => `
+                <tr class="${log.step === '-' ? 'bg-rose-50/70 text-rose-800' : 'text-slate-700'}">
+                    <td class="p-2 font-semibold">${log.step}</td>
+                    <td class="p-2 font-mono font-bold">${log.transition}</td>
+                    <td class="p-2">${log.status}</td>
+                    <td class="p-2 font-mono">${log.cumulative.toFixed(2)} dtk</td>
+                    <td class="p-2 font-mono">${log.duration > 0 ? log.duration.toFixed(2) + ' dtk' : '-'}</td>
+                </tr>
+            `).join('');
+            document.getElementById('logContainer').classList.remove('hidden');
+        }
+
+        // Loop animasi ringan untuk cincin berdenyut pada titik valid terakhir saat stylus terangkat
+        function startPulseLoop() {
+            if (pulseAnimFrame) return;
+            function step() {
+                if (testStatus === 'running' && !isDrawing) {
+                    renderCanvas();
+                    pulseAnimFrame = requestAnimationFrame(step);
+                } else {
+                    pulseAnimFrame = null;
+                }
+            }
+            pulseAnimFrame = requestAnimationFrame(step);
+        }
+
+        // Event Listeners Pointer (Straight Arrow Dragging untuk Stylus, Jari, maupun Mouse)
+        function onPointerDown(evt) {
+            if (testStatus === 'completed') return;
+            evt.preventDefault();
+            if (canvas.setPointerCapture && evt.pointerId !== undefined) {
+                try { canvas.setPointerCapture(evt.pointerId); } catch (e) {}
+            }
+
+            const pos = getPointerPos(evt);
+            const hitNode = hitTestNode(pos, 1.3);
+
+            if (testStatus === 'idle') {
+                if (hitNode && hitNode.id === 0) {
+                    isDrawing = true;
+                    handleNodeInteraction(hitNode);
+                    activeDragEnd = pos;
+                } else if (hitNode) {
+                    handleNodeInteraction(hitNode);
+                }
+            } else if (testStatus === 'running') {
+                const lastValidNode = nodes[currentTargetIndex - 1];
+                // Pasien harus menyentuh titik valid terakhir untuk menarik panah berikutnya
+                if (hitNode && hitNode.id === lastValidNode.id) {
+                    isDrawing = true;
+                    lastErrorNodeId = null;
+                    hideCanvasAlert();
+                    const lastValidCoords = getNodePixelCoords(lastValidNode);
+                    activeDragStart = { x: lastValidCoords.x, y: lastValidCoords.y };
+                    activeDragEnd = pos;
+                    updateUIStatus();
+                } else {
+                    document.getElementById('instructionBanner').innerHTML = 
+                        `<span class="text-rose-600 font-bold">Sentuh & tarik kembali dari titik valid terakhir "${lastValidNode.label}"!</span>`;
+                    startPulseLoop();
+                }
+            }
+            renderCanvas();
+        }
+
+        function onPointerMove(evt) {
+            if (!isDrawing || testStatus !== 'running') return;
+            evt.preventDefault();
+            const pos = getPointerPos(evt);
+            activeDragEnd = pos;
+
+            const hitNode = hitTestNode(pos, 1.05);
+            if (hitNode) {
+                handleNodeInteraction(hitNode);
+            }
+            renderCanvas();
+        }
+
+        function onPointerUp(evt) {
+            if (canvas.releasePointerCapture && evt.pointerId !== undefined) {
+                try { canvas.releasePointerCapture(evt.pointerId); } catch (e) {}
+            }
+            if (!isDrawing) return;
+            isDrawing = false;
+            activeDragStart = null;
+            activeDragEnd = null;
+            if (testStatus === 'running') {
+                updateUIStatus();
+                startPulseLoop();
+            }
+            renderCanvas();
+        }
+
+        canvas.addEventListener('pointerdown', onPointerDown);
+        canvas.addEventListener('pointermove', onPointerMove);
+        canvas.addEventListener('pointerup', onPointerUp);
+        canvas.addEventListener('pointercancel', onPointerUp);
+
+        // Menggambar Garis Panah Lurus (Untuk Panah Valid, Panah Salah Merah, maupun Panah Aktif)
+        function drawStraightArrow(fromPt, toPt, color, lineWidth = 3, stopBeforeRadius = 0, isDashed = false) {
+            const dx = toPt.x - fromPt.x;
+            const dy = toPt.y - fromPt.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 6) return;
+
+            const angle = Math.atan2(dy, dx);
+            // Berhenti tepat di tepi luar lingkaran target jika stopBeforeRadius > 0
+            const effectiveDist = Math.max(0, dist - stopBeforeRadius);
+            if (effectiveDist < 6) return;
+
+            const tipX = fromPt.x + Math.cos(angle) * effectiveDist;
+            const tipY = fromPt.y + Math.sin(angle) * effectiveDist;
+            const headLen = 13;
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.lineCap = 'round';
+            if (isDashed) {
+                ctx.setLineDash([6, 5]);
+            }
+
+            // Batang panah lurus
+            ctx.beginPath();
+            ctx.moveTo(fromPt.x, fromPt.y);
+            ctx.lineTo(tipX - Math.cos(angle) * (headLen * 0.5), tipY - Math.sin(angle) * (headLen * 0.5));
+            ctx.stroke();
+
+            // Kepala panah segitiga tajam
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(tipX, tipY);
+            ctx.lineTo(
+                tipX - headLen * Math.cos(angle - Math.PI / 6),
+                tipY - headLen * Math.sin(angle - Math.PI / 6)
+            );
+            ctx.lineTo(
+                tipX - headLen * Math.cos(angle + Math.PI / 6),
+                tipY - headLen * Math.sin(angle + Math.PI / 6)
+            );
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Fungsi Utama Menggambar Seluruh Elemen Canvas
+        function renderCanvas() {
+            const rect = container.getBoundingClientRect();
+            const width = rect.width || container.clientWidth || 720;
+            const height = rect.height || container.clientHeight || 540;
+            if (width <= 0 || height <= 0) return;
+            const nodeRadius = Math.max(19, Math.min(width, height) * 0.036);
+
+            // Bersihkan seluruh latar belakang kanvas menjadi putih bersih
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+
+            // 1. Gambar seluruh panah KESALAHAN (merah permanen & tidak dihapus)
+            errorArrows.forEach(errArrow => {
+                drawStraightArrow(errArrow.from, errArrow.to, '#dc2626', 2.8, nodeRadius + 2, true);
+            });
+
+            // 2. Gambar seluruh panah VALID yang sudah selesai (hitam tegas)
+            completedArrows.forEach(arrow => {
+                drawStraightArrow(arrow.from, arrow.to, '#0f172a', 3, nodeRadius + 2, false);
+            });
+
+            // 3. Gambar panah lurus aktif yang sedang ditarik pasien (biru)
+            if (isDrawing && activeDragStart && activeDragEnd) {
+                drawStraightArrow(activeDragStart, activeDragEnd, '#2563eb', 3.5, 0, false);
+            }
+
+            // 4. Gambar seluruh lingkaran (1-13 dan A-L) beserta label Begin/End
+            const wrongNodeSet = new Set(errorArrows.map(e => e.wrongNodeId));
+            nodes.forEach((node, idx) => {
+                const { x, y, r } = getNodePixelCoords(node);
+                const isCompleted = idx < currentTargetIndex;
+                const isLastValid = testStatus === 'running' && idx === currentTargetIndex - 1;
+                const isError = errorFlashNode === node.id;
+                const hasPastError = wrongNodeSet.has(node.id) && !isCompleted;
+
+                ctx.save();
+
+                // Efek cincin berdenyut pada titik valid terakhir jika tarikan terlepas
+                if (isLastValid && !isDrawing) {
+                    const pulse = (Math.sin(performance.now() / 220) + 1) / 2;
+                    ctx.beginPath();
+                    ctx.arc(x, y, r + 5 + pulse * 6, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(37, 99, 235, ${0.65 - pulse * 0.45})`;
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                }
+
+                // Label "Begin" di atas titik 1 atau "End" di atas titik terakhir
+                if (node.tag) {
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = `700 ${Math.max(12, Math.round(r * 0.56))}px Inter, system-ui, sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillText(node.tag, x, y - r - 6);
+                }
+
+                // Badan Lingkaran (Isian solid agar menutupi pangkal panah di bawahnya)
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                if (isError || hasPastError) {
+                    ctx.fillStyle = '#fee2e2';
+                } else if (isLastValid) {
+                    ctx.fillStyle = '#dbeafe';
+                } else if (isCompleted) {
+                    ctx.fillStyle = '#ecfdf5';
+                } else {
+                    ctx.fillStyle = '#ffffff';
+                }
+                ctx.fill();
+
+                // Garis tepi lingkaran
+                ctx.lineWidth = (isError || hasPastError || isLastValid) ? 3 : 2.2;
+                if (isError || hasPastError) {
+                    ctx.strokeStyle = '#dc2626';
+                } else if (isLastValid) {
+                    ctx.strokeStyle = '#2563eb';
+                } else if (isCompleted) {
+                    ctx.strokeStyle = '#059669';
+                } else {
+                    ctx.strokeStyle = '#0f172a';
+                }
+                ctx.stroke();
+
+                // Teks Angka / Huruf di dalam Lingkaran
+                ctx.fillStyle = (isError || hasPastError) ? '#b91c1c' : (isLastValid ? '#1d4ed8' : (isCompleted ? '#065f46' : '#0f172a'));
+                ctx.font = `700 ${Math.max(18, Math.round(r * 0.88))}px Inter, system-ui, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(node.label), x, y + 1);
+
+                ctx.restore();
+            });
+        }
+
+        // Export Hasil Tes ke File CSV (Siap diolah di Excel / SPSS untuk Tugas Akhir)
+        function exportToCSV() {
+            const pName = document.getElementById('patientName').value || 'Anonim';
+            const pRM = document.getElementById('patientRM').value || '-';
+            const pAge = document.getElementById('patientAge').value || '-';
+            const pDiag = document.getElementById('patientDiag').value || '-';
+            const pExam = document.getElementById('examinerName').value || '-';
+            const pDate = document.getElementById('testDate').value || '-';
+            const pEdu = document.getElementById('patientEdu').value || '-';
+            const modeStr = isPracticeMode ? 'Latihan' : 'Standar TMT-B';
+            const statusStr = isPracticeMode ? 'Latihan' : (elapsedSeconds < 180 ? 'Normal (<180 dtk)' : 'Abnormal (>=180 dtk)');
+
+            let csv = 'RINGKASAN HASIL TRAIL MAKING TEST B (KSM NEUROLOGI)\n';
+            csv += `Nama Pasien,"${pName}"\n`;
+            csv += `No RM / ID,"${pRM}"\n`;
+            csv += `Usia (Tahun),${pAge}\n`;
+            csv += `Diagnosis / Keterangan,"${pDiag}"\n`;
+            csv += `Pemeriksa,"${pExam}"\n`;
+            csv += `Pendidikan Terakhir,${pEdu}\n`;
+            csv += `Tanggal Tes,${pDate}\n`;
+            csv += `Mode Tes,${modeStr}\n`;
+            csv += `Total Waktu (Detik),${elapsedSeconds.toFixed(2)}\n`;
+            csv += `Jumlah Kesalahan,${errorCount}\n`;
+            csv += `Interpretasi Klinis,"${statusStr}"\n\n`;
+
+            csv += 'LOG LANGKAH DETAIL\n';
+            csv += 'Langkah Ke,Transisi,Status,Waktu Kumulatif (Detik),Durasi Langkah (Detik)\n';
+            stepLogs.forEach(log => {
+                csv += `${log.step},"${log.transition}","${log.status}",${log.cumulative.toFixed(2)},${log.duration.toFixed(2)}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            const safeName = pName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            link.setAttribute('download', `TMT_B_${safeName}_${pDate}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // Modal Panduan Tugas Akhir
+        function toggleGuideModal(show) {
+            const modal = document.getElementById('guideModal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
